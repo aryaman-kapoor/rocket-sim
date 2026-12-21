@@ -36,10 +36,8 @@ while ball_y > 0:
 
 plt.plot(t_arr, h, label="Distance", color="blue")
 plt.plot(t_arr, ball_v_arr, label="velocity", color="red")
-plt.xlabel("Time")
-plt.ylabel("Height/Velocity")
+plt.xlabel("Time (s)")
+plt.ylabel("Height (m)/Velocity (m/s)")
 plt.title("Ball drop - drag")
 plt.legend()
 plt.savefig("drop_drag.png")
-
-print(ball_v_arr[-1])
