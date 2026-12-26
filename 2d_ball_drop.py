@@ -67,8 +67,6 @@ for mass in masses:
     best_angle.append(result.x)
     best_distance.append(-result.fun)
 
-# print(best_angle)
-# print(best_distance)
 
 # AREA SWEEP
 
