@@ -9,7 +9,7 @@ g = -9.8
 rho = 1.225
 C_d = 0.47
 
-# VARIABLES, AREA OF A TENNIS BALL
+# VARIABLES, AREA AND MASS OF A TENNIS BALL
 v0 = 30
 degree = 45
 Area = 0.00317
@@ -68,16 +68,25 @@ def simulate(use_drag, d, v, A, object_mass):
 
     return x_pos, y_pos
 
+max = 0
 
 def calc_angle(drag):
+    j = 0
+    is_first = True
     distance = []
     angle = []
     for i in range(5, 86):
-        x, y = simulate(drag, i, v0, Area, mass)
+        x, _ = simulate(drag, i, v0, Area, mass)
         distance.append(x[-1])
         angle.append(i)
 
-    return distance, angle
+        if distance[j] > distance[j-1] and not is_first:
+            max = i
+        else:
+            is_first = False
+        j += 1
+
+    return distance, angle, max
 
 
 
@@ -92,28 +101,50 @@ y.pop()
 x_nd.pop()
 y_nd.pop()
 
-plt.figure()
+plt.figure(figsize=(10,7))
 
 plt.plot(x, y, label = "with drag", color = "blue",)
 plt.plot(x_nd, y_nd, label = "without drag", color = "red",)
 plt.xlabel("Distance (m)")
 plt.ylabel("Height (m)")
 plt.title("2D ball drop - with/without drag")
+
 plt.legend()
 plt.savefig("plots/2D_ball_drop")
 
 
 # DISTANCE VS ANGLE
-plt.figure()
+plt.figure(figsize=(10,7))
 
-d, angle = calc_angle(True)
-d_nd, angle = calc_angle(False)
+d, angle, max_d = calc_angle(True)
+d_nd, angle_nd, max_nd = calc_angle(False)
+
+print(max_d)
+print(max_nd)
 
 plt.plot(angle, d, label = "with drag", color="green")
 plt.plot(angle, d_nd, label = "no drag", color="blue")
 plt.xlabel("Angle (degrees)")
 plt.ylabel("Distance (m)")
 plt.title("2D ball drop - Distance vs Angle")
+
+# WITH DRAG
+plt.annotate(
+    f"Peak: ({max_d}, {d[max_d]:.1f})",
+    xy = (max_d, d[max_d]),
+    xytext = (max_d+3, d[max_d]+3),
+    color = "blue",
+    arrowprops=dict(arrowstyle='->', color='blue')
+)
+
+# NO DRAG
+plt.annotate(
+    f"Peak: ({max_nd}, {d_nd[max_nd]:.1f})",
+    xy = (max_nd, d_nd[max_nd]),
+    xytext = (max_nd+3, d_nd[max_nd]+3),
+    color = "blue",
+    arrowprops=dict(arrowstyle='->', color='blue')
+)
 
 plt.legend()
 plt.savefig("plots/2D-distance_vs_angle")
