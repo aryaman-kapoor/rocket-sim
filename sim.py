@@ -56,7 +56,7 @@ def simulate(use_drag, d, v, beta, dt):
 
     return x_pos, y_pos
 
-def simulate_thrust(use_drag, burn_time, d, v, beta, dt, mass, T):
+def simulate_thrust(burn_time, d, v, beta, dt, mass, T):
 
     theta = m.radians(d)
     t = 0
@@ -72,30 +72,29 @@ def simulate_thrust(use_drag, burn_time, d, v, beta, dt, mass, T):
     v_y = v * m.sin(theta)
     v = m.sqrt(v_y**2 + v_x**2)
     
-    drag_x = (rho*v*v_x)/2*beta
-    drag_y = (rho*v*v_y)/2*beta
 
-    # NO DRAG
-    if use_drag == False:
-        while ball_y >= 0:
-            if t < burn_time:
-                ax = (T*m.cos(theta)/(mass) - drag_x)
-                ay = (T*m.sin(theta)/(mass) - drag_y + g)
-            else:
-                ax = -drag_x
-                ay = -drag_y + g
+    while ball_y >= 0:
+        drag_x = (rho*v*v_x)/(2*beta)
+        drag_y = (rho*v*v_y)/(2*beta)
+        
+        if t < burn_time:
+            ax = (T*m.cos(theta)/(mass) - drag_x)
+            ay = (T*m.sin(theta)/(mass) - drag_y + g)
+        else:
+            ax = -drag_x
+            ay = -drag_y + g
 
-            # x velocity and position
-            v_x += ax*dt
-            ball_x += v_x*dt    
+        # x velocity and position
+        v_x += ax*dt
+        ball_x += v_x*dt    
 
-            # y velocity, position
-            v_y += ay*dt
-            ball_y += v_y*dt
-            
-            t += dt
+        # y velocity, position
+        v_y += ay*dt
+        ball_y += v_y*dt
+        
+        t += dt
 
-            y_pos.append(ball_y)
-            x_pos.append(ball_x)
+        y_pos.append(ball_y)
+        x_pos.append(ball_x)
 
     return x_pos, y_pos
