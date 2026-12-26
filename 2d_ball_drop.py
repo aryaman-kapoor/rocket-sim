@@ -15,9 +15,11 @@ v0 = 30
 degree = 45
 Area = 0.00317
 mass = 0.057
+beta = mass / (C_d * Area)
+
 
 # Simulate positions using drag or NO drag
-def simulate(use_drag, d, v, A, object_mass):
+def simulate(use_drag, d, v):
     theta = m.radians(d)
     t = 0
     x_pos =[]
@@ -51,8 +53,8 @@ def simulate(use_drag, d, v, A, object_mass):
             v = m.sqrt(v_y**2 + v_x**2)
 
             # x and y acceleration
-            ax = -1 * (((1/2) * rho * C_d * A * (v*v_x))/object_mass) 
-            ay = -1 * (((1/2) * rho * C_d * A * (v*v_y))/object_mass) + g
+            ax = -1 * (((1/2) * rho * (v*v_x))/beta) 
+            ay = -1 * (((1/2) * rho * (v*v_y))/beta) + g
 
             # x velocity and position
             v_x += ax*dt
@@ -76,7 +78,7 @@ def calc_angle(drag):
     distance = []
     angle = []
     for i in range(5, 86):
-        x, _ = simulate(drag, i, v0, Area, mass)
+        x, _ = simulate(drag, i, v0)
         distance.append(x[-1])
         angle.append(i)
 
@@ -91,19 +93,67 @@ def calc_angle(drag):
 
 # SAME AS ABOVE, USING "scipy"
 def objective_function(angle):
-    x, _ = simulate(False, angle, v0, Area, mass)
+    x, _ = simulate(False, angle, v0)
     return -x[-1]
 
 result = minimize_scalar(objective_function,
                           bounds=(0, 90),
                           method='bounded',)
-print(f"{result.x}, {-result.fun}")
- 
+# print(f"{result.x}, {-result.fun}")
+
+masses = [0.01, 0.057, 0.5, 5, 50]
+
+# MASS SWEEP
+
+best_angle = []
+best_distance = []
+
+def objective_mass_sweep(angle, mass):
+    x, _ = simulate(True, angle, v0)
+    return -x[-1]
+
+
+for mass in masses:
+    result = minimize_scalar(objective_mass_sweep,
+                             args=(mass,),
+                             bounds=(0, 90),
+                             method='bounded',)
+    best_angle.append(result.x)
+    best_distance.append(-result.fun)
+
+# print(best_angle)
+# print(best_distance)
+
+# AREA SWEEP
+
+
 # PLOT FIGURES
 
-# Height VS Distance
-x, y = simulate(True, degree, v0, Area, mass)
-x_nd, y_nd = simulate(False, degree, v0, Area, mass)
+# Mass Sweep - Angle vs mass
+plt.figure()
+
+plt.plot(masses, best_angle, marker = "o", color="red")
+plt.xlabel("Masses (Kg)")
+plt.xscale("log")
+plt.ylabel("Angle (degrees)")
+plt.title("Best launch angle at different masses")
+
+plt.savefig("plots/Mass vs Angle")
+
+# Mass Sweep - Distance vs mass
+plt.figure()
+
+plt.plot(masses, best_distance, marker = "o", color = "purple")
+plt.xlabel("Masses (Kg)")
+plt.xscale("log")
+plt.ylabel("Distance (m)")
+plt.title("Best distance at different masses")
+
+plt.savefig("plots/distance vs mass")
+
+# Height VS Distance    
+x, y = simulate(True, degree, v0)
+x_nd, y_nd = simulate(False, degree, v0)
 
 x.pop()
 y.pop()

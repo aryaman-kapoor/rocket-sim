@@ -37,10 +37,11 @@ def drag():
     t_arr = []
     ball_v_arr = []
 
-    # DRAG - 1/2 * rho(Air Density) * v^2 * C_d * Area
+    # DRAG: 1/2 * rho(Air Density) * v^2 * C_d * Area
     rho = 1.225
     C_d = 0.47
     Area = 0.00317
+    
     mass = 0.057
 
     while ball_y > 0:
