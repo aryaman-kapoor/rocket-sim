@@ -3,73 +3,18 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from scipy.optimize import minimize_scalar
+from sim import simulate
 
-# CONSTANTS
-dt = 0.0001
-g = -9.8
-rho = 1.225
+
+# VARIABLES, AREA, DRAG COEFF., AND MASS OF A TENNIS BALL
 C_d = 0.47
-
-# VARIABLES, AREA AND MASS OF A TENNIS BALL
 v0 = 30
 degree = 45
 Area = 0.00317
 mass = 0.057
 beta = mass / (C_d * Area)
 
-
-# Simulate positions using drag or NO drag
-def simulate(use_drag, d, v):
-    theta = m.radians(d)
-    t = 0
-    x_pos =[]
-    y_pos = []
-    ball_y = 0
-    ball_x = 0
-
-    x_pos.append(0)
-    y_pos.append(0)
-
-    v_x = v * m.cos(theta)
-    v_y = v * m.sin(theta)
-
-    # NO DRAG
-    if use_drag == False:
-        # x and y position
-        while ball_y >= 0:
-            ball_x += v_x*dt
-
-            v_y += g*dt
-            ball_y += v_y*dt
-
-            t += dt
-
-            x_pos.append(ball_x)
-            y_pos.append(ball_y)
-    # DRAG
-    else:
-        # x and y position
-        while ball_y >= 0:
-            v = m.sqrt(v_y**2 + v_x**2)
-
-            # x and y acceleration
-            ax = -1 * (((1/2) * rho * (v*v_x))/beta) 
-            ay = -1 * (((1/2) * rho * (v*v_y))/beta) + g
-
-            # x velocity and position
-            v_x += ax*dt
-            ball_x += v_x*dt    
-
-            # y velocity, position
-            v_y += ay*dt
-            ball_y += v_y*dt
-            
-            t += dt
-
-            y_pos.append(ball_y)
-            x_pos.append(ball_x)
-
-    return x_pos, y_pos
+dt = 0.0001
 
 
 def calc_angle(drag):
@@ -78,7 +23,7 @@ def calc_angle(drag):
     distance = []
     angle = []
     for i in range(5, 86):
-        x, _ = simulate(drag, i, v0)
+        x, _ = simulate(drag, i, v0, beta, dt)
         distance.append(x[-1])
         angle.append(i)
 
@@ -93,7 +38,7 @@ def calc_angle(drag):
 
 # SAME AS ABOVE, USING "scipy"
 def objective_function(angle):
-    x, _ = simulate(False, angle, v0)
+    x, _ = simulate(False, angle, v0, beta, dt)
     return -x[-1]
 
 result = minimize_scalar(objective_function,
@@ -109,7 +54,7 @@ best_angle = []
 best_distance = []
 
 def objective_mass_sweep(angle, mass):
-    x, _ = simulate(True, angle, v0)
+    x, _ = simulate(True, angle, v0, beta, dt)
     return -x[-1]
 
 
@@ -152,8 +97,8 @@ plt.title("Best distance at different masses")
 plt.savefig("plots/distance vs mass")
 
 # Height VS Distance    
-x, y = simulate(True, degree, v0)
-x_nd, y_nd = simulate(False, degree, v0)
+x, y = simulate(True, degree, v0, beta, dt)
+x_nd, y_nd = simulate(False, degree, v0, beta, dt)
 
 x.pop()
 y.pop()
