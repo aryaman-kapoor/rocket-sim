@@ -2,6 +2,7 @@ import math as m
 import matplotlib 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from scipy.optimize import minimize_scalar
 
 # CONSTANTS
 dt = 0.0001
@@ -68,7 +69,6 @@ def simulate(use_drag, d, v, A, object_mass):
 
     return x_pos, y_pos
 
-max = 0
 
 def calc_angle(drag):
     j = 0
@@ -82,17 +82,26 @@ def calc_angle(drag):
 
         if distance[j] > distance[j-1] and not is_first:
             max = i
+            best_d = distance[j]
         else:
             is_first = False
         j += 1
 
-    return distance, angle, max
+    return distance, angle, max, best_d
 
+# SAME AS ABOVE, USING "scipy"
+def objective_function(angle):
+    x, _ = simulate(False, angle, v0, Area, mass)
+    return -x[-1]
 
-
+result = minimize_scalar(objective_function,
+                          bounds=(0, 90),
+                          method='bounded',)
+print(f"{result.x}, {-result.fun}")
+ 
 # PLOT FIGURES
 
-# HEIGHT VS DISTANCE
+# Height VS Distance
 x, y = simulate(True, degree, v0, Area, mass)
 x_nd, y_nd = simulate(False, degree, v0, Area, mass)
 
@@ -113,14 +122,12 @@ plt.legend()
 plt.savefig("plots/2D_ball_drop")
 
 
-# DISTANCE VS ANGLE
+# Distance VS Angle
 plt.figure(figsize=(10,7))
 
-d, angle, max_d = calc_angle(True)
-d_nd, angle_nd, max_nd = calc_angle(False)
+d, angle, max_angle_d, max_distance_d = calc_angle(True)
+d_nd, angle_nd, max_angle_nd, max_distance_nd = calc_angle(False)
 
-print(max_d)
-print(max_nd)
 
 plt.plot(angle, d, label = "with drag", color="green")
 plt.plot(angle, d_nd, label = "no drag", color="blue")
@@ -130,18 +137,18 @@ plt.title("2D ball drop - Distance vs Angle")
 
 # WITH DRAG
 plt.annotate(
-    f"Peak: ({max_d}, {d[max_d]:.1f})",
-    xy = (max_d, d[max_d]),
-    xytext = (max_d+3, d[max_d]+3),
+    f"Peak: ({max_angle_d}, {max_distance_d:.1f})",
+    xy = (max_angle_d, max_distance_d),
+    xytext = (max_angle_d+3, max_distance_d+3),
     color = "blue",
     arrowprops=dict(arrowstyle='->', color='blue')
 )
 
 # NO DRAG
 plt.annotate(
-    f"Peak: ({max_nd}, {d_nd[max_nd]:.1f})",
-    xy = (max_nd, d_nd[max_nd]),
-    xytext = (max_nd+3, d_nd[max_nd]+3),
+    f"Peak: ({max_angle_nd}, {max_distance_nd:.1f})",
+    xy = (max_angle_nd, max_distance_nd),
+    xytext = (max_angle_nd-4, max_distance_nd-7),
     color = "blue",
     arrowprops=dict(arrowstyle='->', color='blue')
 )
