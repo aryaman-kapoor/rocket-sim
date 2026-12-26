@@ -54,6 +54,7 @@ best_angle = []
 best_distance = []
 
 def objective_mass_sweep(angle, mass):
+    beta = mass/(C_d * Area)
     x, _ = simulate(True, angle, v0, beta, dt)
     return -x[-1]
 
